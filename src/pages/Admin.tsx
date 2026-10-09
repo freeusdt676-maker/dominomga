@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { playerSortOptions, sortAdminPlayers, type PlayerSort } from "@/lib/adminPlayerSort";
+import { playerSortOptions, realAdminPlayers, sortAdminPlayers, type PlayerSort } from "@/lib/adminPlayerSort";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
@@ -173,7 +173,15 @@ export default function Admin() {
         (ws ?? []).forEach((w: any) => { walletMap[w.user_id] = Number(w.balance ?? 0); });
       }
     }
-    setUsers(profiles.map((p: any) => ({ ...p, _balance: walletMap[p.user_id] ?? 0 })));
+    // Use the admin-only bot registry, including inactive bots; never infer by name or ID.
+    const { data: virtualPlayers, error: virtualError } = await supabase.rpc("admin_list_virtual_players");
+    if (virtualError || !virtualPlayers) {
+      setUsers([]);
+      toast.error("Tsy voamarina ny lisitry ny mpilalao tena izy. Andramo indray.");
+    } else {
+      setUsers(realAdminPlayers(profiles, virtualPlayers)
+        .map((p: any) => ({ ...p, _balance: walletMap[p.user_id] ?? 0 })));
+    }
 
     // 3) Pending transactions + manual profile join (paginated)
     const { data: p, error: pErr } = await supabase

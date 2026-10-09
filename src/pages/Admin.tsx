@@ -5,6 +5,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { playerSortOptions, sortAdminPlayers, type PlayerSort } from "@/lib/adminPlayerSort";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
@@ -66,6 +68,7 @@ export default function Admin() {
   const [pending, setPending] = useState<any[]>([]);
   const [users, setUsers] = useState<any[]>([]);
   const [userSearch, setUserSearch] = useState("");
+  const [userSort, setUserSort] = useState<PlayerSort>("newest");
   const [resets, setResets] = useState<any[]>([]);
   const [broadcast, setBroadcast] = useState("");
   const [adminBalance, setAdminBalance] = useState(0);
@@ -1002,9 +1005,25 @@ export default function Admin() {
               <Button variant="outline" className="mt-2 w-full" onClick={downloadAllPlayersPdf} disabled={!users.length}>
                 <Download className="w-4 h-4 mr-2" /> Download All Players
               </Button>
+              <div className="mt-3 space-y-1.5">
+                <label htmlFor="player-sort" className="text-xs font-medium text-foreground">Filaharana</label>
+                <Select value={userSort} onValueChange={(value) => {
+                  const option = playerSortOptions.find((option) => option.value === value);
+                  if (option) setUserSort(option.value);
+                }}>
+                  <SelectTrigger id="player-sort" aria-label="Filaharan'ny mpilalao">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {playerSortOptions.map((option) => (
+                      <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
             {users.length === 0 && <p className="text-center text-muted-foreground py-6">Tsy mbola misy mpilalao</p>}
-            {users
+            {sortAdminPlayers(users
               .filter((u) => {
                 const q = userSearch.trim().toLowerCase();
                 if (!q) return true;
@@ -1015,7 +1034,7 @@ export default function Admin() {
                   (u.mvola_name ?? "").toLowerCase().includes(q) ||
                   (u.phone ?? "").toLowerCase().includes(q)
                 );
-              })
+              }), userSort)
               .map((u) => (
               <div
                 key={u.user_id}

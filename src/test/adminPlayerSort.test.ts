@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sortAdminPlayers, type PlayerSort } from "@/lib/adminPlayerSort";
+import { realAdminPlayers, sortAdminPlayers, type PlayerSort } from "@/lib/adminPlayerSort";
 
 const players = [
   { player_number: 540, mvola_name: "Zafy", _balance: 500, created_at: "2026-10-01" },
@@ -8,6 +8,19 @@ const players = [
 ];
 
 describe("Admin player display sorting", () => {
+  it("excludes active and inactive virtual accounts without changing real player IDs or balances", () => {
+    const accounts = players.map((player, index) => ({ ...player, user_id: `user-${index}` }));
+    const original = structuredClone(accounts);
+    const real = realAdminPlayers(accounts, [
+      { user_id: "user-0", active: true },
+      { user_id: "user-2", active: false },
+    ]);
+    expect(real).toEqual([accounts[1]]);
+    expect(sortAdminPlayers(real, "balance-desc").map(p => p.player_number)).toEqual([541]);
+    expect(accounts).toEqual(original);
+    expect(realAdminPlayers(accounts, [])).toEqual(accounts);
+  });
+
   it.each<[PlayerSort, number[]]>([
     ["name", [541, 20, 540]],
     ["balance-desc", [541, 540, 20]],

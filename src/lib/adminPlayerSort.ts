@@ -22,6 +22,14 @@ const registeredAt = (player: SortablePlayer) => {
   return Number.isFinite(date) ? date : 0;
 };
 
+export function realAdminPlayers<T extends { user_id: string }>(
+  players: readonly T[],
+  virtualPlayers: readonly { user_id: string }[],
+): T[] {
+  const virtualIds = new Set(virtualPlayers.map(player => player.user_id));
+  return players.filter(player => !virtualIds.has(player.user_id));
+}
+
 export function sortAdminPlayers<T extends SortablePlayer>(players: readonly T[], sort: PlayerSort): T[] {
   return [...players].sort((a, b) => {
     const idDifference = (a.player_number ?? Number.MAX_SAFE_INTEGER) - (b.player_number ?? Number.MAX_SAFE_INTEGER);

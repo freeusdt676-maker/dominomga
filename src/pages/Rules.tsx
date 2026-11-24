@@ -67,9 +67,7 @@ export default function Rules() {
               </ol>
               <h3 className="font-display text-primary mt-4">Lalao hafa</h3>
               <ul className="list-disc pl-5 space-y-1 text-xs">
-                <li><b>Ludo</b>: 2P/3P/4P, délai <b>10s</b> isaky ny tour, autoplay serveur.</li>
                 <li><b>Pétanque</b>: délai <b>20s</b>, autoplay serveur.</li>
-                <li><b>Crash MGA</b>: 10s fametrahana mise, provably fair (server seed + hash), auto-cashout serveur, multiplicateur ×1.00 → ×25.00.</li>
                 <li><b>Tournoi</b>: alahady, fandraisana anjara <b>1 000 Ar</b>, misokatra indray isaky ny alatsinainy 00:00.</li>
               </ul>
             </div>

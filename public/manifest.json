@@ -1,7 +1,7 @@
 {
   "name": "DOMINO MGA",
   "short_name": "DOMINO MGA",
-  "description": "Milalao Domino, Billard, Ludo, Poker — mahazo vola amin'ny MVOLA",
+  "description": "Milalao Domino sy Pétanque — mahazo vola amin'ny MVOLA",
   "start_url": "/",
   "scope": "/",
   "display": "fullscreen",

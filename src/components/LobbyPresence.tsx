@@ -5,14 +5,14 @@ import { Users } from "lucide-react";
 import { useVirtualOnlineCount } from "@/hooks/useVirtualOnlineCount";
 
 type Props = {
-  kind: "domino" | "ludo" | "petanque";
+  kind: "domino" | "petanque";
   accent?: string; // tailwind text color class
 };
 
 type Member = { user_id: string; name: string };
 
 /**
- * Lisitra mahalaky ny mpilalao tafiditra ao amin'ny lobby (Domino/Ludo/Pétanque).
+ * Lisitra mahalaky ny mpilalao tafiditra ao amin'ny lobby (Domino/Pétanque).
  * Mampiasa Supabase Realtime Presence — miakatra/midina arakaraka ny olona
  * miditra/miala ny pejy lobby tsy mila refresh.
  */

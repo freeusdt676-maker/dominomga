@@ -6,7 +6,7 @@ import { toast } from "sonner";
 
 // Voice-only call attached to a game room. All players in the same gameId
 // share a channel. Tap to join, tap again to leave.
-export default function LudoVoiceChat({ gameId }: { gameId?: string }) {
+export default function GameVoiceChat({ gameId }: { gameId?: string }) {
   const [joined, setJoined] = useState(false);
   const [muted, setMuted] = useState(false);
   const [busy, setBusy] = useState(false);

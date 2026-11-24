@@ -5,7 +5,7 @@ import { toast } from "sonner";
 /**
  * Hook ho an'ny notifications administratif.
  * - Mangataka autorisation amin'ny finday (Notification API)
- * - Realtime amin'ny tables: games, ludo_games, petanque_games (pilalao vaovao),
+ * - Realtime amin'ny tables: games, petanque_games (pilalao vaovao),
  *   profile_change_requests (fanovana profil), transactions (dépôt/retrait),
  *   password_reset_requests (mot de passe).
  * - Mampiseho notification mipoitra avy any ambony + feo mafy be.
@@ -120,11 +120,6 @@ export function useAdminNotifications(enabled: boolean) {
         const row: any = payload.new;
         if (!isFresh(row?.created_at)) return;
         showNotif("GAME", `Domino · mise ${row?.bet_amount ?? "?"} Ar`);
-      })
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "ludo_games" }, (payload) => {
-        const row: any = payload.new;
-        if (!isFresh(row?.created_at)) return;
-        showNotif("GAME", `Ludo · mise ${row?.bet_amount ?? "?"} Ar`);
       })
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "petanque_games" }, (payload) => {
         const row: any = payload.new;

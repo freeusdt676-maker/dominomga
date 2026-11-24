@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Radio } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import SpectatorHub from "./SpectatorHub";
+import { activeGameTypes } from "@/lib/activeGames";
 
 type Props = {
   /** Position helper — controls fixed placement and offset from ADMINISTRATIF button */
@@ -20,7 +21,7 @@ export default function LiveSpectatorButton({ position = "home" }: Props) {
     let alive = true;
     const tick = async () => {
       try {
-        const games = ["domino", "ludo", "petanque"] as const;
+        const games = activeGameTypes;
         let total = 0;
         for (const g of games) {
           const { data } = await (supabase.rpc as any)("spectator_list", { _game: g });
@@ -32,7 +33,7 @@ export default function LiveSpectatorButton({ position = "home" }: Props) {
       }
     };
     tick();
-    // Count décoratif: tsy mila mamely RPC 3 isa isaky ny 5s amin'ny finday rehetra.
+    // Count décoratif: tsy mila mamely RPC 2 isa isaky ny 5s amin'ny finday rehetra.
     const id = window.setInterval(tick, 30000);
     return () => { alive = false; window.clearInterval(id); };
   }, []);

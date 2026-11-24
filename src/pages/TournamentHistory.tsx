@@ -4,8 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Trophy } from "lucide-react";
 
-type GT = "all" | "domino" | "ludo" | "petanque";
-const LABEL: Record<string, string> = { domino: "🁫 Domino", ludo: "🎲 Ludo", petanque: "🎯 Pétanque" };
+type GT = "all" | "domino" | "petanque";
+const LABEL: Record<string, string> = { domino: "🁫 Domino", petanque: "🎯 Pétanque" };
 
 function fmtDate(iso?: string) {
   if (!iso) return "—";
@@ -41,8 +41,8 @@ export default function TournamentHistory() {
       </header>
 
       <div className="px-4 py-4 pb-24 max-w-lg mx-auto">
-        <div className="luxe-card p-1.5 mb-4 grid grid-cols-4 gap-1">
-          {(["all","domino","ludo","petanque"] as GT[]).map((g) => (
+        <div className="luxe-card p-1.5 mb-4 grid grid-cols-3 gap-1">
+          {(["all","domino","petanque"] as GT[]).map((g) => (
             <button key={g} onClick={() => setGt(g)}
               className={`rounded-md py-2 px-1 text-[11px] font-bold transition ${
                 gt === g ? "bg-[hsl(var(--gold-1)/0.18)] gold-luxe-text" : "text-muted-foreground"

@@ -13,7 +13,6 @@ import logo from "@/assets/logo.png";
 import logoDomino from "@/assets/logo-domino.png";
 import logoPetanque from "@/assets/logo-petanque.png";
 import logoTournoi from "@/assets/logo-tournoi.png";
-import logoLudo from "@/assets/logo-ludo.png";
 import MessageInbox from "@/components/MessageInbox";
 import {
   AlertDialog,
@@ -42,7 +41,6 @@ export default function Home() {
   const [pendingProfilesCount, setPendingProfilesCount] = useState(0);
   const [resetOpen, setResetOpen] = useState(false);
   const [resetting, setResetting] = useState(false);
-  const [activeLudoId, setActiveLudoId] = useState<string | null>(null);
   const [activePetanqueId, setActivePetanqueId] = useState<string | null>(null);
   const [depositTutorialOpen, setDepositTutorialOpen] = useState(false);
 
@@ -104,18 +102,10 @@ export default function Home() {
     };
   }, [user, nav]);
 
-  // Ludo + Pétanque: hita ny lalao mandeha (tsy manao auto-redirect fa "Hanohy" fotsiny)
+  // Pétanque: hita ny lalao mandeha (tsy manao auto-redirect fa "Hanohy" fotsiny)
   useEffect(() => {
     if (!user) return;
     const loadActive = async () => {
-      const { data: l } = await supabase
-        .from("ludo_games")
-        .select("id")
-        .or(`player1_id.eq.${user.id},player2_id.eq.${user.id},player3_id.eq.${user.id},player4_id.eq.${user.id}`)
-        .eq("status", "in_progress")
-        .order("updated_at", { ascending: false })
-        .limit(1);
-      setActiveLudoId(l?.[0]?.id ?? null);
       const { data: p } = await supabase
         .from("petanque_games")
         .select("id")
@@ -356,39 +346,6 @@ export default function Home() {
             </div>
           </Link>
 
-          <Link to={activeLudoId ? `/ludo/${activeLudoId}` : "/ludo"} className="block luxe-card p-5 group transition hover:border-[hsl(var(--gold-1)/0.5)] relative">
-            {activeLudoId && (
-              <span className="absolute top-2 right-2 inline-flex items-center gap-1 bg-blue-600 text-white text-[10px] font-bold px-2 py-1 rounded-full shadow-md animate-pulse">
-                <Play className="w-3 h-3 fill-current" /> Hanohy
-              </span>
-            )}
-            <div className="flex items-center gap-4">
-              <div className="w-16 h-16 rounded-xl flex items-center justify-center bg-gradient-to-br from-[#1e88e5] to-[#0b3d75] border border-[hsl(var(--gold-1)/0.3)] overflow-hidden">
-                <img src={logoLudo} alt="Ludo" className="w-14 h-14 object-contain" width={56} height={56} loading="lazy" />
-              </div>
-              <div className="flex-1">
-                <p className="eyebrow">Classique</p>
-                <h3 className="font-serif-luxe text-2xl gold-luxe-text leading-tight">Ludo</h3>
-                <p className="text-xs text-muted-foreground mt-1">Solo vs 3 bot — Board tena tarehy</p>
-              </div>
-              <span className="text-[hsl(var(--gold-1))] opacity-50 group-hover:opacity-100 transition text-xl">→</span>
-            </div>
-          </Link>
-
-          <Link to="/crash" className="block luxe-card p-5 group transition hover:border-[hsl(var(--gold-1)/0.5)] relative">
-            <div className="flex items-center gap-4">
-              <div className="w-16 h-16 rounded-xl flex items-center justify-center bg-gradient-to-br from-[#7a1020] to-[#2a0510] border border-[hsl(var(--gold-1)/0.3)] text-3xl">
-                🚀
-              </div>
-              <div className="flex-1">
-                <p className="eyebrow">Live · Provably fair</p>
-                <h3 className="font-serif-luxe text-2xl gold-luxe-text leading-tight">Crash MGA</h3>
-                <p className="text-xs text-muted-foreground mt-1">×1.00 → ×999 — Cashout alohan'ny crash</p>
-              </div>
-              <span className="text-[hsl(var(--gold-1))] opacity-50 group-hover:opacity-100 transition text-xl">→</span>
-            </div>
-          </Link>
-
           <Link to="/tournament" className="block luxe-card p-5 group transition hover:border-[hsl(var(--gold-1)/0.5)] ring-1 ring-[hsl(var(--gold-1)/0.35)]">
             <div className="flex items-center gap-4">
               <div className="w-16 h-16 rounded-xl flex items-center justify-center bg-gradient-to-br from-[#8a6c10] to-[#3a2a04] border border-[hsl(var(--gold-1)/0.5)] overflow-hidden">
@@ -427,31 +384,27 @@ export default function Home() {
               <AccordionContent className="text-xs text-muted-foreground">2P na 3P. Mpilalao mametraka domy araka ny laharana. Resy ny manana domy be indrindra rehefa tapaka ny lalao. Atao 120 na 80 isa, na ny manaisotra ny domy rehetra eny an-tanana.</AccordionContent>
             </AccordionItem>
             <AccordionItem value="r4">
-              <AccordionTrigger className="text-sm">4. Ludo — 2P / 3P / 4P</AccordionTrigger>
-              <AccordionContent className="text-xs text-muted-foreground">Hokitihana ny dés mba hampandeha pion. 6 = miala ny pion sady mihazakazaka indray. Manompy ny pion fahavalo dia averina any am-pirina. Mpandresy ny voalohany manatratra ny 4 pion ao am-pirina.</AccordionContent>
-            </AccordionItem>
-            <AccordionItem value="r5">
-              <AccordionTrigger className="text-sm">5. Pétanque MGA — duel 2P</AccordionTrigger>
+              <AccordionTrigger className="text-sm">4. Pétanque MGA — duel 2P</AccordionTrigger>
               <AccordionContent className="text-xs text-muted-foreground">Hatsipy ny boule akaiky ny cochonnet (mpadry). 20 segondra isaky ny tour — raha lany ny ora, mitsipy ho azy. Mahazo poent ny boule akaiky kokoa noho ny rehetra an'ny fahavalo. Maty 12 no resy.</AccordionContent>
             </AccordionItem>
-            <AccordionItem value="r6">
-              <AccordionTrigger className="text-sm">6. Appel (voice chat)</AccordionTrigger>
-              <AccordionContent className="text-xs text-muted-foreground">Isaky ny lalao mandeha, afaka miantso amin'ny "APEL" ny mpilalao tsirairay. Mety hoan'ny 2P, 3P na 4P. Tsindrio "Vono micro" raha tsy te hiteny.</AccordionContent>
+            <AccordionItem value="r5">
+              <AccordionTrigger className="text-sm">5. Appel (voice chat)</AccordionTrigger>
+              <AccordionContent className="text-xs text-muted-foreground">Isaky ny lalao mandeha, afaka miantso amin'ny "APEL" ny mpilalao tsirairay. Mety hoan'ny 2P na 3P. Tsindrio "Vono micro" raha tsy te hiteny.</AccordionContent>
             </AccordionItem>
-            <AccordionItem value="r7">
-              <AccordionTrigger className="text-sm">7. Solde MVola sy fakana vola</AccordionTrigger>
+            <AccordionItem value="r6">
+              <AccordionTrigger className="text-sm">6. Solde MVola sy fakana vola</AccordionTrigger>
               <AccordionContent className="text-xs text-muted-foreground">Mametraka vola amin'ny MVola, miandry validation ny admin. Ny solde dia <b>tsy fafana mihitsy</b> na inona na inona Réinitialiser ataonao.</AccordionContent>
             </AccordionItem>
-            <AccordionItem value="r8">
-              <AccordionTrigger className="text-sm">8. Réinitialisation</AccordionTrigger>
+            <AccordionItem value="r7">
+              <AccordionTrigger className="text-sm">7. Réinitialisation</AccordionTrigger>
               <AccordionContent className="text-xs text-muted-foreground">Ny bokotra ↻ eo ambony dia mamafa ny <b>message, historique du jeu sy transaction</b>. Ny <b>vola</b> dia tsy voakitika.</AccordionContent>
             </AccordionItem>
-            <AccordionItem value="r9">
-              <AccordionTrigger className="text-sm">9. Sécurité sy hosoka</AccordionTrigger>
+            <AccordionItem value="r8">
+              <AccordionTrigger className="text-sm">8. Sécurité sy hosoka</AccordionTrigger>
               <AccordionContent className="text-xs text-muted-foreground">Tsy fanontaniana mihitsy ny PIN MVola amin'olon-kafa. Ny admin mahita ny fanao rehetra. Voasakana 15 min ianao raha diso 5 ny mot de passe.</AccordionContent>
             </AccordionItem>
-            <AccordionItem value="r10">
-              <AccordionTrigger className="text-sm">10. Fitondran-tena</AccordionTrigger>
+            <AccordionItem value="r9">
+              <AccordionTrigger className="text-sm">9. Fitondran-tena</AccordionTrigger>
               <AccordionContent className="text-xs text-muted-foreground">Lalao milamina no kendrena. Aza manompa, aza mandrora, aza manakorontana mpilalao hafa. Ny fandikan-dalàna mahatonga fanasarahana mandrakizay.</AccordionContent>
             </AccordionItem>
           </Accordion>

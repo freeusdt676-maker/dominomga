@@ -23,7 +23,6 @@ const SECTIONS = [
     "Mafofona AUTOMATIQUE ao anaty table du jeu rehefa tonga ny ora",
     "Tsy mila mipiana bokotra — auto-redirect",
     "Domino → règle 2 mpilalao",
-    "Ludo → règle 2 mpilalao (diagonale Blue ↔ Green)",
     "Pétanque → règle 2 mpilalao",
   ]},
   { t: "4. FORFAIT (no-show)", b: [

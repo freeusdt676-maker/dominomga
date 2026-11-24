@@ -1,3 +1,4 @@
+import { activeGameTypes } from "@/lib/activeGames";
 import { useEffect, useRef, useState } from "react";
 import { PasswordInput } from "@/components/PasswordInput";
 import { useNavigate } from "react-router-dom";
@@ -112,7 +113,7 @@ export default function Admin() {
   const [claimNote, setClaimNote] = useState("Réclamation administratif");
   const [pendingProfileCount, setPendingProfileCount] = useState(0);
   const [onlineOpen, setOnlineOpen] = useState(false);
-  const [gameBlocks, setGameBlocks] = useState<Record<string, boolean>>({ domino: false, ludo: false, petanque: false, crash: false });
+  const [gameBlocks, setGameBlocks] = useState<Record<string, boolean>>({ domino: false, petanque: false });
   const [gameBlockPin, setGameBlockPin] = useState("");
   const adminId = user?.id;
   const normalizeTicket = (value: string) => value.replace(/[^a-zA-Z0-9]/g, "").toLowerCase();
@@ -240,7 +241,7 @@ export default function Admin() {
 
     const { data: gb } = await supabase.from("game_blocks" as any).select("game_type, blocked");
     if (gb) {
-      const next = { domino: false, ludo: false, petanque: false } as Record<string, boolean>;
+      const next = { domino: false, petanque: false } as Record<string, boolean>;
       (gb as any[]).forEach((g) => { next[g.game_type] = Boolean(g.blocked); });
       setGameBlocks(next);
     }
@@ -594,7 +595,7 @@ export default function Admin() {
     setUnblockAllOpen(false); setUnblockAllPin(""); await load();
   };
 
-  const setGameBlock = async (gameType: "domino" | "ludo" | "petanque" | "crash", blocked: boolean) => {
+  const setGameBlock = async (gameType: "domino" | "petanque", blocked: boolean) => {
     if (!adminId) return toast.error("Mbola tsy vita ny fanamarinana admin");
     if (!gameBlockPin.trim()) return toast.error("Ampidiro ny code administratif");
     const { error } = await supabase.rpc("admin_set_game_block" as any, {
@@ -907,7 +908,7 @@ export default function Admin() {
             />
           </div>
           <div className="grid grid-cols-3 gap-2">
-            {(["domino", "ludo", "petanque", "crash"] as const).map((g) => {
+            {activeGameTypes.map((g) => {
               const blocked = !!gameBlocks[g];
 
               return (

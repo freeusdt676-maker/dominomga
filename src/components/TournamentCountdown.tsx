@@ -2,9 +2,10 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Trophy } from "lucide-react";
+import { activeGameTypes, type ActiveGameType } from "@/lib/activeGames";
 
-type GT = "domino" | "ludo" | "petanque";
-const LABELS: Record<GT, string> = { domino: "Domino", ludo: "Ludo", petanque: "Pétanque" };
+type GT = ActiveGameType;
+const LABELS: Record<GT, string> = { domino: "Domino", petanque: "Pétanque" };
 const CAPACITY = 8;
 
 type Reg = { nom: string; group_letter?: string | null };
@@ -43,7 +44,7 @@ export default function TournamentCountdown() {
 
   useEffect(() => {
     const load = async () => {
-      const gts: GT[] = ["domino", "ludo", "petanque"];
+      const gts = activeGameTypes;
       const results = await Promise.all(
         gts.map(async (gt) => {
           const { data } = await supabase.rpc("tournament_get_current" as any, { _game_type: gt });

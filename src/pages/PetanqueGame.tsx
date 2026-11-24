@@ -15,7 +15,7 @@ import {
 } from "@/lib/petanqueEngine";
 import { useThemeClass } from "@/hooks/use-theme-class";
 import { sfx } from "@/lib/sfx";
-import LudoVoiceChat from "@/components/LudoVoiceChat";
+import GameVoiceChat from "@/components/GameVoiceChat";
 
 type GameRow = {
   id: string;
@@ -1252,7 +1252,7 @@ export default function PetanqueGame() {
       {/* Voice chat — Agora RTC */}
       {g.status === "in_progress" && (
         <div className="absolute top-24 right-3 z-30">
-          <LudoVoiceChat gameId={g.id} />
+          <GameVoiceChat gameId={g.id} />
         </div>
       )}
 

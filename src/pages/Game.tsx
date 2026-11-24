@@ -26,7 +26,7 @@ import { SnakeBoard } from "@/components/SnakeBoard";
 import { useThemeClass } from "@/hooks/use-theme-class";
 import { RadioPlayer } from "@/components/RadioPlayer";
 import { GameChat } from "@/components/GameChat";
-import LudoVoiceChat from "@/components/LudoVoiceChat";
+import GameVoiceChat from "@/components/GameVoiceChat";
 import dominoSceneBg from "@/assets/domino-scene.jpg";
 import { useIsMobile } from "@/hooks/use-mobile";
 import {
@@ -1852,7 +1852,7 @@ export default function Game() {
             {id && <GameChat gameId={id} names={profileNames} />}
               {id && game?.status === "in_progress" && (
                 <div className="absolute left-1/2 -translate-x-1/2 -top-0.5 sm:-top-1 z-30">
-                <LudoVoiceChat gameId={id} />
+                <GameVoiceChat gameId={id} />
               </div>
             )}
 

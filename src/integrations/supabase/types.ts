@@ -22,6 +22,7 @@ export type Database = {
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           admin_id: string
           balance?: number
@@ -44,6 +45,7 @@ export type Database = {
           updated_at: string
           value: string
         }
+        ComputedFields: never
         Insert: {
           key: string
           updated_at?: string
@@ -66,6 +68,7 @@ export type Database = {
           user_agent: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           created_at?: string
@@ -99,6 +102,7 @@ export type Database = {
           status: string
           to_user: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           expires_at?: string
@@ -143,6 +147,7 @@ export type Database = {
           recipient_id: string | null
           sender_id: string | null
         }
+        ComputedFields: never
         Insert: {
           content: string
           created_at?: string
@@ -184,6 +189,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           auto_cashout?: number | null
@@ -225,6 +231,7 @@ export type Database = {
           round_id: string
           server_seed: string
         }
+        ComputedFields: never
         Insert: {
           crash_point: number
           created_at?: string
@@ -261,6 +268,7 @@ export type Database = {
           started_at: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           betting_ends_at: string
           crash_point?: number | null
@@ -298,6 +306,7 @@ export type Database = {
           window_index: number
           window_size: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           hi: number
@@ -329,6 +338,7 @@ export type Database = {
           severity: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -370,6 +380,7 @@ export type Database = {
           ticket_number: string | null
           winner_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           commission?: number | null
@@ -407,6 +418,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           blocked?: boolean
           game_type: string
@@ -430,6 +442,7 @@ export type Database = {
           player_id: string
           side: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           game_id: string
@@ -477,7 +490,7 @@ export type Database = {
           player1_id: string
           player2_hand: Json | null
           player2_id: string | null
-          player3_hand: Json
+          player3_hand: NonNullable<Json>
           player3_id: string | null
           players_count: number
           reveal_until: string | null
@@ -492,7 +505,10 @@ export type Database = {
           turn_started_at: string | null
           updated_at: string
           winner_id: string | null
+          domino_current_turn_hand: Json | null
+          domino_player_ids: string[] | null
         }
+        ComputedFields: "domino_current_turn_hand" | "domino_player_ids"
         Insert: {
           board_state?: Json | null
           boneyard?: Json | null
@@ -513,7 +529,7 @@ export type Database = {
           player1_id: string
           player2_hand?: Json | null
           player2_id?: string | null
-          player3_hand?: Json
+          player3_hand?: NonNullable<Json>
           player3_id?: string | null
           players_count?: number
           reveal_until?: string | null
@@ -549,7 +565,7 @@ export type Database = {
           player1_id?: string
           player2_hand?: Json | null
           player2_id?: string | null
-          player3_hand?: Json
+          player3_hand?: NonNullable<Json>
           player3_id?: string | null
           players_count?: number
           reveal_until?: string | null
@@ -584,12 +600,13 @@ export type Database = {
           game_kind: string
           id: string
           player_ids: string[]
-          snapshot: Json
+          snapshot: NonNullable<Json>
           stake: number
           status: string
           ticket_number: string | null
           winner_id: string | null
         }
+        ComputedFields: never
         Insert: {
           archived_at?: string
           commission?: number
@@ -598,7 +615,7 @@ export type Database = {
           game_kind: string
           id: string
           player_ids?: string[]
-          snapshot?: Json
+          snapshot?: NonNullable<Json>
           stake?: number
           status: string
           ticket_number?: string | null
@@ -612,7 +629,7 @@ export type Database = {
           game_kind?: string
           id?: string
           player_ids?: string[]
-          snapshot?: Json
+          snapshot?: NonNullable<Json>
           stake?: number
           status?: string
           ticket_number?: string | null
@@ -627,6 +644,7 @@ export type Database = {
           id: string
           sender_id: string
         }
+        ComputedFields: never
         Insert: {
           content: string
           created_at?: string
@@ -650,6 +668,7 @@ export type Database = {
           success: boolean
           user_agent: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -680,14 +699,14 @@ export type Database = {
           id: string
           is_tournament: boolean
           last_dice: number | null
-          pawns: Json
+          pawns: NonNullable<Json>
           player1_id: string
           player2_id: string | null
           player3_id: string | null
           player4_id: string | null
           players_count: number
           seat_assignment: Json | null
-          skips_by_seat: Json
+          skips_by_seat: NonNullable<Json>
           stake: number
           status: Database["public"]["Enums"]["game_status"]
           ticket_number: string | null
@@ -696,6 +715,7 @@ export type Database = {
           updated_at: string
           winner_id: string | null
         }
+        ComputedFields: never
         Insert: {
           cash_pool?: number
           commission?: number
@@ -707,14 +727,14 @@ export type Database = {
           id?: string
           is_tournament?: boolean
           last_dice?: number | null
-          pawns?: Json
+          pawns?: NonNullable<Json>
           player1_id: string
           player2_id?: string | null
           player3_id?: string | null
           player4_id?: string | null
           players_count?: number
           seat_assignment?: Json | null
-          skips_by_seat?: Json
+          skips_by_seat?: NonNullable<Json>
           stake: number
           status?: Database["public"]["Enums"]["game_status"]
           ticket_number?: string | null
@@ -734,14 +754,14 @@ export type Database = {
           id?: string
           is_tournament?: boolean
           last_dice?: number | null
-          pawns?: Json
+          pawns?: NonNullable<Json>
           player1_id?: string
           player2_id?: string | null
           player3_id?: string | null
           player4_id?: string | null
           players_count?: number
           seat_assignment?: Json | null
-          skips_by_seat?: Json
+          skips_by_seat?: NonNullable<Json>
           stake?: number
           status?: Database["public"]["Enums"]["game_status"]
           ticket_number?: string | null
@@ -754,17 +774,18 @@ export type Database = {
       }
       maintenance_log: {
         Row: {
-          details: Json
+          details: NonNullable<Json>
           id: string
           ran_at: string
         }
+        ComputedFields: never
         Insert: {
-          details?: Json
+          details?: NonNullable<Json>
           id?: string
           ran_at?: string
         }
         Update: {
-          details?: Json
+          details?: NonNullable<Json>
           id?: string
           ran_at?: string
         }
@@ -779,6 +800,7 @@ export type Database = {
           stake: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           game_mode?: string
@@ -815,6 +837,7 @@ export type Database = {
           temp_password: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           admin_note?: string | null
           answers?: Json | null
@@ -866,7 +889,7 @@ export type Database = {
           score_p1: number
           score_p2: number
           stake: number
-          state: Json
+          state: NonNullable<Json>
           status: Database["public"]["Enums"]["game_status"]
           ticket_number: string | null
           tournament_match_id: string | null
@@ -874,6 +897,7 @@ export type Database = {
           updated_at: string
           winner_id: string | null
         }
+        ComputedFields: never
         Insert: {
           cash_pool?: number
           commission?: number
@@ -888,7 +912,7 @@ export type Database = {
           score_p1?: number
           score_p2?: number
           stake: number
-          state?: Json
+          state?: NonNullable<Json>
           status?: Database["public"]["Enums"]["game_status"]
           ticket_number?: string | null
           tournament_match_id?: string | null
@@ -910,7 +934,7 @@ export type Database = {
           score_p1?: number
           score_p2?: number
           stake?: number
-          state?: Json
+          state?: NonNullable<Json>
           status?: Database["public"]["Enums"]["game_status"]
           ticket_number?: string | null
           tournament_match_id?: string | null
@@ -936,6 +960,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           admin_note?: string | null
           created_at?: string
@@ -989,6 +1014,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           account_status?: Database["public"]["Enums"]["account_status"]
           approved_at?: string | null
@@ -1043,6 +1069,7 @@ export type Database = {
           user_agent: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           auth: string
           created_at?: string
@@ -1074,6 +1101,7 @@ export type Database = {
           user_id: string
           window_start: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           count?: number
@@ -1096,6 +1124,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           daily_loss_limit?: number | null
           daily_stake_limit?: number | null
@@ -1129,6 +1158,7 @@ export type Database = {
           stake: number
           ticket_number: string | null
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           created_at?: string
@@ -1178,6 +1208,7 @@ export type Database = {
           tournament_id: string
           winner_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           finished_at?: string | null
@@ -1231,6 +1262,7 @@ export type Database = {
           tournament_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           cancelled_at?: string | null
           cancelled_by?: string | null
@@ -1275,7 +1307,7 @@ export type Database = {
           final_at: string
           game_type: Database["public"]["Enums"]["tournament_game_type"]
           id: string
-          notified_phases: Json
+          notified_phases: NonNullable<Json>
           qf_at: string
           reg_close: string
           reset_at: string
@@ -1289,12 +1321,13 @@ export type Database = {
           week_start: string
           winner_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           final_at: string
           game_type?: Database["public"]["Enums"]["tournament_game_type"]
           id?: string
-          notified_phases?: Json
+          notified_phases?: NonNullable<Json>
           qf_at: string
           reg_close: string
           reset_at: string
@@ -1313,7 +1346,7 @@ export type Database = {
           final_at?: string
           game_type?: Database["public"]["Enums"]["tournament_game_type"]
           id?: string
-          notified_phases?: Json
+          notified_phases?: NonNullable<Json>
           qf_at?: string
           reg_close?: string
           reset_at?: string
@@ -1345,6 +1378,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           admin_note?: string | null
           amount: number
@@ -1384,6 +1418,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1406,7 +1441,7 @@ export type Database = {
           games_played: number
           level: string
           name: string
-          name_history: Json
+          name_history: NonNullable<Json>
           next_rename_at: string
           online: boolean
           online_until: string | null
@@ -1415,6 +1450,7 @@ export type Database = {
           user_id: string
           wins: number
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           busy_until?: string | null
@@ -1422,7 +1458,7 @@ export type Database = {
           games_played?: number
           level?: string
           name: string
-          name_history?: Json
+          name_history?: NonNullable<Json>
           next_rename_at?: string
           online?: boolean
           online_until?: string | null
@@ -1438,7 +1474,7 @@ export type Database = {
           games_played?: number
           level?: string
           name?: string
-          name_history?: Json
+          name_history?: NonNullable<Json>
           next_rename_at?: string
           online?: boolean
           online_until?: string | null
@@ -1458,6 +1494,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           balance?: number
           created_at?: string
@@ -1509,7 +1546,7 @@ export type Database = {
         Args: { _admin_id: string; _message: string; _user_id: string }
         Returns: Json
       }
-      admin_bot_config: { Args: never; Returns: Json }
+      admin_bot_config: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_cancel_all_active_games: {
         Args: { _admin_id: string; _pin: string }
         Returns: Json
@@ -1563,7 +1600,7 @@ export type Database = {
         Returns: Json
       }
       admin_list_phone_duplicates: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           count: number
           phone: string
@@ -1571,7 +1608,7 @@ export type Database = {
         }[]
       }
       admin_list_recovery_requests: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           admin_note: string
           answers: Json
@@ -1587,7 +1624,7 @@ export type Database = {
         }[]
       }
       admin_list_virtual_players: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           active: boolean
           game_id: string
@@ -1649,7 +1686,10 @@ export type Database = {
         Args: { _admin_id: string; _user_id: string }
         Returns: Json
       }
-      allow_wallet_mutation: { Args: never; Returns: undefined }
+      allow_wallet_mutation: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       approve_user: { Args: { _user_id: string }; Returns: Json }
       approve_user_with_message: {
         Args: { _admin_id: string; _user_id: string }
@@ -1665,18 +1705,18 @@ export type Database = {
         }
         Returns: Json
       }
-      bots_enabled: { Args: never; Returns: boolean }
+      bots_enabled: { Args: Record<PropertyKey, never>; Returns: boolean }
       cancel_waiting_game: { Args: { _game_id: string }; Returns: Json }
       check_login_lockout: { Args: { _phone: string }; Returns: Json }
       check_rate_limit: {
         Args: { _action: string; _max: number; _window_seconds: number }
         Returns: boolean
       }
-      cleanup_old_data: { Args: never; Returns: Json }
+      cleanup_old_data: { Args: Record<PropertyKey, never>; Returns: Json }
       crash_cashout: { Args: { _bet_id?: string }; Returns: Json }
       crash_duration: { Args: { _crash: number }; Returns: number }
       crash_mult_at: { Args: { _elapsed: number }; Returns: number }
-      crash_new_round: { Args: never; Returns: string }
+      crash_new_round: { Args: Record<PropertyKey, never>; Returns: string }
       crash_place_bet: {
         Args: { _amount: number; _auto_cashout?: number }
         Returns: Json
@@ -1713,9 +1753,9 @@ export type Database = {
         Args: { _hi: number; _lo: number; _round: number; _size: number }
         Returns: boolean
       }
-      crash_tick: { Args: never; Returns: Json }
+      crash_tick: { Args: Record<PropertyKey, never>; Returns: Json }
       crash_top_gains_today: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           amount: number
           bet_id: string
@@ -1729,7 +1769,12 @@ export type Database = {
         Returns: number
       }
       domino_current_turn_hand: {
-        Args: { _g: Database["public"]["Tables"]["games"]["Row"] }
+        Args: {
+          _g: Omit<
+            Database["public"]["Tables"]["games"]["Row"],
+            Database["public"]["Tables"]["games"]["ComputedFields"]
+          >
+        }
         Returns: Json
       }
       domino_finish_round: {
@@ -1749,22 +1794,36 @@ export type Database = {
       domino_next_turn_id: {
         Args: {
           _current: string
-          _g: Database["public"]["Tables"]["games"]["Row"]
+          _g: Omit<
+            Database["public"]["Tables"]["games"]["Row"],
+            Database["public"]["Tables"]["games"]["ComputedFields"]
+          >
         }
         Returns: string
       }
       domino_player_ids: {
-        Args: { _g: Database["public"]["Tables"]["games"]["Row"] }
+        Args: {
+          _g: Omit<
+            Database["public"]["Tables"]["games"]["Row"],
+            Database["public"]["Tables"]["games"]["ComputedFields"]
+          >
+        }
         Returns: string[]
       }
       domino_tile_can_place: {
         Args: { _board: Json; _tile: Json }
         Returns: boolean
       }
-      expire_stale_waiting_games: { Args: never; Returns: Json }
-      expire_stale_withdrawals: { Args: never; Returns: number }
+      expire_stale_waiting_games: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      expire_stale_withdrawals: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       game_blocked: { Args: { _game_type: string }; Returns: boolean }
-      get_admin_id: { Args: never; Returns: string }
+      get_admin_id: { Args: Record<PropertyKey, never>; Returns: string }
       get_public_profiles: {
         Args: { _ids: string[] }
         Returns: {
@@ -1799,14 +1858,17 @@ export type Database = {
         Returns: Json
       }
       list_online_players: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           name: string
           phone_masked: string
           user_id: string
         }[]
       }
-      lobby_admin_sender_ids: { Args: never; Returns: string[] }
+      lobby_admin_sender_ids: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
       log_audit: { Args: { _action: string; _meta?: Json }; Returns: undefined }
       ludo_cancel_waiting: { Args: { _game_id: string }; Returns: Json }
       ludo_initial_pawns: { Args: { _n: number }; Returns: Json }
@@ -1914,7 +1976,10 @@ export type Database = {
         }
         Returns: Json
       }
-      purge_bot_only_games: { Args: never; Returns: number }
+      purge_bot_only_games: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       record_login_attempt: {
         Args: { _phone: string; _success: boolean }
         Returns: Json
@@ -1971,7 +2036,10 @@ export type Database = {
         Returns: Json
       }
       tournament_advance: { Args: { _game_type?: string }; Returns: Json }
-      tournament_check_forfeit: { Args: never; Returns: Json }
+      tournament_check_forfeit: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       tournament_create_match_game: {
         Args: { _game_type: string; _p1: string; _p2: string; _tid: string }
         Returns: string
@@ -1990,7 +2058,10 @@ export type Database = {
         Args: { _game_id: string; _game_type: string; _tid: string }
         Returns: undefined
       }
-      tournament_notify_phase: { Args: never; Returns: Json }
+      tournament_notify_phase: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       tournament_player_locked: { Args: { _uid: string }; Returns: boolean }
       tournament_register: {
         Args: {
@@ -2008,14 +2079,17 @@ export type Database = {
         Returns: undefined
       }
       tournament_week_start_for: { Args: { _at: string }; Returns: string }
-      user_reset_history: { Args: never; Returns: Json }
+      user_reset_history: { Args: Record<PropertyKey, never>; Returns: Json }
       verify_game_settlement: {
         Args: { _game_id: string; _kind: string }
         Returns: Json
       }
-      virtual_online_count: { Args: never; Returns: number }
+      virtual_online_count: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       virtual_online_players: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           name: string
         }[]

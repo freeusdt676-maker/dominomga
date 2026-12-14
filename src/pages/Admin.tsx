@@ -8,6 +8,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { playerSortOptions, realAdminPlayers, sortAdminPlayers, type PlayerSort } from "@/lib/adminPlayerSort";
+import {
+  initialPaymentOperatorBlocks,
+  isPaymentOperatorBlocked,
+  paymentOperatorIds,
+  paymentOperatorLabels,
+  paymentOperatorUnavailableMessage,
+  type PaymentOperator,
+} from "@/lib/paymentOperators";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
@@ -115,6 +123,8 @@ export default function Admin() {
   const [onlineOpen, setOnlineOpen] = useState(false);
   const [gameBlocks, setGameBlocks] = useState<Record<string, boolean>>({ domino: false, petanque: false });
   const [gameBlockPin, setGameBlockPin] = useState("");
+  const [operatorBlocks, setOperatorBlocks] = useState(initialPaymentOperatorBlocks);
+  const [operatorBlockBusy, setOperatorBlockBusy] = useState<PaymentOperator | null>(null);
   const adminId = user?.id;
   const normalizeTicket = (value: string) => value.replace(/[^a-zA-Z0-9]/g, "").toLowerCase();
   const detectedCancelGame = history.find((item) => normalizeTicket(item.ticket_number ?? "") === normalizeTicket(cancelTicketInput));
@@ -244,6 +254,17 @@ export default function Admin() {
       const next = { domino: false, petanque: false } as Record<string, boolean>;
       (gb as any[]).forEach((g) => { next[g.game_type] = Boolean(g.blocked); });
       setGameBlocks(next);
+    }
+
+    const { data: operatorStatus } = await supabase
+      .from("payment_operator_status")
+      .select("operator, blocked");
+    if (operatorStatus) {
+      const next = { ...initialPaymentOperatorBlocks };
+      operatorStatus.forEach((row) => {
+        if (row.operator in next) next[row.operator as PaymentOperator] = row.blocked;
+      });
+      setOperatorBlocks(next);
     }
 
     // Historique (mavesatra) — indray mandeha isaky ny 60s ihany, na raha
@@ -611,6 +632,22 @@ export default function Admin() {
     setGameBlocks((prev) => ({ ...prev, [gameType]: blocked }));
     toast.success(`${gameType.toUpperCase()} ${blocked ? "bloqué" : "débloqué"}`);
     await load();
+  };
+
+  const setOperatorBlock = async (operator: PaymentOperator, blocked: boolean) => {
+    if (operatorBlockBusy) return;
+    setOperatorBlockBusy(operator);
+    const { error } = await supabase.rpc("admin_set_payment_operator_block", {
+      _operator: operator,
+      _blocked: blocked,
+    });
+    setOperatorBlockBusy(null);
+    if (error) {
+      return toast.error(error.message.includes("forbidden") ? "Admin ihany no afaka manova ity serivisy ity" : error.message);
+    }
+    setOperatorBlocks((current) => ({ ...current, [operator]: blocked }));
+    if (blocked) toast.error(paymentOperatorUnavailableMessage(operator));
+    else toast.success(`Service ${paymentOperatorLabels[operator]} disponible indray`);
   };
 
   const submitReset = async () => {
@@ -1110,6 +1147,40 @@ export default function Admin() {
 
           {/* TRANSACTIONS */}
           <TabsContent value="tx" className="space-y-2 mt-3">
+            <div className="card-felt rounded-xl p-4 border border-destructive/40 space-y-3">
+              <div>
+                <p className="text-sm font-bold flex items-center gap-2"><ShieldAlert className="w-4 h-4 text-destructive" />Blocage / Déblocage opérateur</p>
+                <p className="text-[11px] text-muted-foreground mt-1">Raha voakana dia tsy afaka manao dépôt na retrait vaovao ny mpilalao amin’io opérateur io. Tsy kitihina ny solde na ny demands efa misy.</p>
+              </div>
+              <div className="grid gap-2 sm:grid-cols-3">
+                {paymentOperatorIds.map((operator) => {
+                  const blocked = isPaymentOperatorBlocked(operatorBlocks, operator);
+                  return (
+                    <div key={operator} className={`rounded-xl border p-3 space-y-2 ${blocked ? "border-destructive bg-destructive/10" : "border-success/40 bg-success/5"}`}>
+                      <div className="flex items-start gap-2">
+                        {blocked ? <ShieldAlert className="w-5 h-5 shrink-0 text-destructive animate-bounce" /> : <Check className="w-5 h-5 shrink-0 text-success" />}
+                        <div>
+                          <p className="font-bold text-sm">{paymentOperatorLabels[operator]}</p>
+                          <p role="status" className={`text-[10px] font-bold ${blocked ? "text-destructive animate-pulse" : "text-success"}`}>
+                            {blocked ? paymentOperatorUnavailableMessage(operator) : "Service Disponible"}
+                          </p>
+                        </div>
+                      </div>
+                      <Button
+                        size="sm"
+                        variant={blocked ? "outline" : "destructive"}
+                        className="w-full text-xs"
+                        disabled={operatorBlockBusy === operator}
+                        onClick={() => setOperatorBlock(operator, !blocked)}
+                      >
+                        {blocked ? <Unlock className="w-3.5 h-3.5 mr-1" /> : <ShieldAlert className="w-3.5 h-3.5 mr-1" />}
+                        {operatorBlockBusy === operator ? "Miandry..." : blocked ? `Débloquer ${paymentOperatorLabels[operator]}` : `Bloquer ${paymentOperatorLabels[operator]}`}
+                      </Button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
             <div className="card-felt rounded-xl p-3 mb-2 border-l-4 border-primary">
               <p className="text-xs text-foreground/80">💰 <b>Transactions miandry.</b> Sokafy: Dépôt na Retrait. Hamarino tsara aloha vao Approuver.</p>
             </div>

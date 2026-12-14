@@ -7,8 +7,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ArrowLeft, ArrowDownToLine, ArrowUpFromLine, Copy, ShieldAlert } from "lucide-react";
+import { ArrowLeft, ArrowDownToLine, ArrowUpFromLine, Copy, TriangleAlert } from "lucide-react";
 import { fmtAr } from "@/lib/constants";
+import {
+  initialPaymentOperatorBlocks,
+  isPaymentOperatorBlocked,
+  paymentOperatorUnavailableMessage,
+  type PaymentOperator,
+} from "@/lib/paymentOperators";
 import { toast } from "sonner";
 import mvolaLogo from "@/assets/mvola-logo.jpg.asset.json";
 import airtelLogo from "@/assets/airtel-logo.jpg.asset.json";
@@ -26,7 +32,8 @@ export default function Wallet() {
   const [withdrawAmount, setWithdrawAmount] = useState("");
   const [withdrawPhone, setWithdrawPhone] = useState("");
   const [withdrawName, setWithdrawName] = useState("");
-  const [operator, setOperator] = useState<"mvola" | "airtel" | "orange">("mvola");
+  const [operator, setOperator] = useState<PaymentOperator>("mvola");
+  const [operatorBlocks, setOperatorBlocks] = useState(initialPaymentOperatorBlocks);
 
   const OPERATORS = {
     mvola:  { label: "MVola",        phone: "0345023006", name: "Jean Rolland",              logo: mvolaLogo.url,  ring: "border-yellow-400", bg: "from-yellow-400/20 to-orange-500/20" },
@@ -36,6 +43,8 @@ export default function Wallet() {
   const OP = OPERATORS[operator];
   const ADMIN_PHONE = OP.phone;
   const ADMIN_NAME = OP.name;
+  const operatorBlocked = isPaymentOperatorBlocked(operatorBlocks, operator);
+  const unavailableMessage = paymentOperatorUnavailableMessage(operator);
 
   const copy = async (txt: string, label: string) => {
     try {
@@ -55,7 +64,35 @@ export default function Wallet() {
   };
   useEffect(() => { load(); }, [user]);
 
+  useEffect(() => {
+    if (!user) {
+      setOperatorBlocks(initialPaymentOperatorBlocks);
+      return;
+    }
+    let active = true;
+    const loadOperatorStatus = async () => {
+      const { data } = await supabase
+        .from("payment_operator_status")
+        .select("operator, blocked");
+      if (!active || !data) return;
+      const next = { ...initialPaymentOperatorBlocks };
+      data.forEach((row) => {
+        if (row.operator in next) next[row.operator as PaymentOperator] = row.blocked;
+      });
+      setOperatorBlocks(next);
+    };
+    loadOperatorStatus();
+    const interval = window.setInterval(loadOperatorStatus, 5000);
+    window.addEventListener("focus", loadOperatorStatus);
+    return () => {
+      active = false;
+      window.clearInterval(interval);
+      window.removeEventListener("focus", loadOperatorStatus);
+    };
+  }, [user]);
+
   const submitDeposit = async () => {
+    if (operatorBlocked) return toast.error(unavailableMessage);
     const a = Number(amount);
     if (a < 100) return toast.error("Min 100 Ar");
     if (!ref.trim()) return toast.error(`Référence ${OP.label} ilaina`);
@@ -72,13 +109,16 @@ export default function Wallet() {
     }
     const taggedRef = `[${OP.label.toUpperCase()}] ${ref.trim()}`;
     const { error } = await supabase.from("transactions").insert({ user_id: user!.id, type: "deposit", amount: a, mvola_reference: taggedRef, status: "pending" });
-    if (error) return toast.error(error.message);
+    if (error) {
+      return toast.error(error.message.includes("payment_operator_unavailable") ? unavailableMessage : error.message);
+    }
     toast.success("Demande alefa amin'ny admin");
     setAmount(""); setRef(""); load();
   };
 
   const submitWithdraw = async () => {
     if (!user) return toast.error("Tsy nahita compte");
+    if (operatorBlocked) return toast.error(unavailableMessage);
     // Rate limit: 3 demandes / 10 min
     const { data: rl } = await supabase.rpc("check_rate_limit", { _action: "withdraw_request", _max: 3, _window_seconds: 600 });
     if (rl === false) return toast.error("Be loatra ny demande. Andraso 10 min.");
@@ -119,7 +159,8 @@ export default function Wallet() {
       _label: `[${OP.label.toUpperCase()}] ${withdrawName.trim()}`,
     });
     if (error) {
-      const m = error.message.includes("insufficient_balance") ? "Solde tsy ampy"
+      const m = error.message.includes("payment_operator_unavailable") ? unavailableMessage
+        : error.message.includes("insufficient_balance") ? "Solde tsy ampy"
         : error.message.includes("pending_exists") ? "Mbola misy demande tsy mbola voavaha"
         : error.message;
       return toast.error("Erreur: " + m);
@@ -142,49 +183,67 @@ export default function Wallet() {
           {(Object.keys(OPERATORS) as Array<keyof typeof OPERATORS>).map((k) => {
             const O = OPERATORS[k];
             const active = operator === k;
+            const blocked = isPaymentOperatorBlocked(operatorBlocks, k);
             return (
               <button
                 key={k}
                 onClick={() => setOperator(k)}
-                className={`rounded-2xl p-2 border-2 font-bold text-xs transition flex flex-col items-center gap-1 ${active ? `${O.ring} bg-gradient-to-br ${O.bg} shadow-lg` : "border-border/40 bg-card/40 opacity-60"}`}
+                aria-label={blocked ? paymentOperatorUnavailableMessage(k) : O.label}
+                className={`rounded-2xl p-2 border-2 font-bold text-xs transition flex flex-col items-center gap-1 ${blocked ? "border-destructive bg-destructive/10" : active ? `${O.ring} bg-gradient-to-br ${O.bg} shadow-lg` : "border-border/40 bg-card/40 opacity-60"}`}
               >
-                <img src={O.logo} alt={O.label} className="w-12 h-12 object-contain rounded-lg bg-white/90 p-0.5" />
-                {O.label}
+                <span className="relative">
+                  <img src={O.logo} alt="" className={`w-12 h-12 object-contain rounded-lg bg-white/90 p-0.5 ${blocked ? "grayscale opacity-60" : ""}`} />
+                  {blocked && <TriangleAlert className="absolute -right-1 -top-1 w-5 h-5 text-destructive animate-bounce" aria-hidden="true" />}
+                </span>
+                <span>{O.label}</span>
+                {blocked && <span className="text-[9px] uppercase tracking-wide text-destructive animate-pulse">Non Disponible</span>}
               </button>
             );
           })}
         </div>
 
         {/* Numéro & anarana administratif — BIG en haut */}
-        <div className={`card-felt rounded-2xl p-5 space-y-3 border-2 ${OP.ring}`}>
-          <p className="text-[11px] uppercase tracking-widest text-muted-foreground text-center">
-            Numéro administratif {OP.label}
-          </p>
-          <button
-            onClick={() => copy(ADMIN_PHONE, "Numéro")}
-            className="w-full flex items-center justify-between gap-3 bg-background/40 rounded-xl p-3 border border-primary/30 hover:border-primary transition"
-          >
-            <p className="font-mono font-extrabold gold-text text-3xl sm:text-4xl tracking-wider">
-              {ADMIN_PHONE}
+        {operatorBlocked ? (
+          <div role="alert" className="card-felt rounded-2xl p-5 border-2 border-destructive bg-destructive/10 text-center space-y-3">
+            <TriangleAlert className="w-12 h-12 mx-auto text-destructive animate-bounce" aria-hidden="true" />
+            <p className="font-display font-extrabold text-destructive text-xl animate-pulse">{unavailableMessage}</p>
+            <p className="text-xs text-muted-foreground">Tsy afaka manao dépôt na retrait amin’ity opérateur ity ianao izao. Misafidiana opérateur hafa na andraso kely.</p>
+            <Button className="w-full" variant="destructive" disabled aria-disabled="true">
+              <TriangleAlert className="w-4 h-4 mr-2 animate-pulse" />{unavailableMessage}
+            </Button>
+          </div>
+        ) : (
+          <div className={`card-felt rounded-2xl p-5 space-y-3 border-2 ${OP.ring}`}>
+            <p className="text-[11px] uppercase tracking-widest text-muted-foreground text-center">
+              Numéro administratif {OP.label}
             </p>
-            <Copy className="w-5 h-5 text-primary shrink-0" />
-          </button>
-          <button
-            onClick={() => copy(ADMIN_NAME, "Anarana")}
-            className="w-full flex items-center justify-between gap-3 bg-background/40 rounded-xl p-3 border border-primary/30 hover:border-primary transition"
-          >
-            <p className="font-display font-extrabold gold-text text-xl sm:text-2xl">
-              {ADMIN_NAME}
-            </p>
-            <Copy className="w-5 h-5 text-primary shrink-0" />
-          </button>
-        </div>
+            <button
+              onClick={() => copy(ADMIN_PHONE, "Numéro")}
+              className="w-full flex items-center justify-between gap-3 bg-background/40 rounded-xl p-3 border border-primary/30 hover:border-primary transition"
+            >
+              <p className="font-mono font-extrabold gold-text text-3xl sm:text-4xl tracking-wider">
+                {ADMIN_PHONE}
+              </p>
+              <Copy className="w-5 h-5 text-primary shrink-0" />
+            </button>
+            <button
+              onClick={() => copy(ADMIN_NAME, "Anarana")}
+              className="w-full flex items-center justify-between gap-3 bg-background/40 rounded-xl p-3 border border-primary/30 hover:border-primary transition"
+            >
+              <p className="font-display font-extrabold gold-text text-xl sm:text-2xl">
+                {ADMIN_NAME}
+              </p>
+              <Copy className="w-5 h-5 text-primary shrink-0" />
+            </button>
+          </div>
+        )}
 
         <div className="card-felt rounded-2xl p-5 text-center">
           <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Solde ankehitriny</p>
           <p className="text-2xl sm:text-3xl font-display gold-text font-bold mt-1">{fmtAr(balance)}</p>
         </div>
 
+        {!operatorBlocked && (
         <Tabs value={tab} onValueChange={setTab} className="card-felt rounded-2xl p-4">
           <TabsList className="grid grid-cols-2 w-full">
             <TabsTrigger value="deposit"><ArrowDownToLine className="w-4 h-4 mr-2" />Dépôt</TabsTrigger>
@@ -233,6 +292,7 @@ export default function Wallet() {
             <Button className="w-full btn-gold" onClick={submitWithdraw}>Mangataka retrait</Button>
           </TabsContent>
         </Tabs>
+        )}
 
         <div className="card-felt rounded-2xl p-4">
           <h3 className="font-display font-bold mb-3">Tantara</h3>

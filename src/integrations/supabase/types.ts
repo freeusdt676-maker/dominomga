@@ -874,6 +874,25 @@ export type Database = {
         }
         Relationships: []
       }
+      payment_operator_status: {
+        Row: {
+          blocked: boolean
+          operator: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          blocked?: boolean
+          operator: string
+          updated_at?: string
+        }
+        Update: {
+          blocked?: boolean
+          operator?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       petanque_games: {
         Row: {
           cash_pool: number
@@ -1668,6 +1687,10 @@ export type Database = {
           _game_type: string
           _pin: string
         }
+        Returns: Json
+      }
+      admin_set_payment_operator_block: {
+        Args: { _blocked: boolean; _operator: string }
         Returns: Json
       }
       admin_total_locked_cash_pool: {

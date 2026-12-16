@@ -1,5 +1,8 @@
 # Tasks
 
+- [ ] Replace the welcome greeting with shimmering gold Christmas-garland styling and check mobile/desktop views.
+- [ ] Prevent disabled virtual bots from creating waiting rooms, remove empty stale bot rooms, and verify without touching funds.
+
 - [x] Apply the uploaded amber/petrol theme and animate the uploaded Santa playing dominoes and waving on the welcome pages.
 - [x] Verify the Madagascar New Year 2027 countdown, reduced motion, 320/508/1280px welcome views and signed-in Home; 18 focused tests pass.
 

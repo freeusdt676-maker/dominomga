@@ -29,7 +29,7 @@ export default function FestiveWelcome() {
         </div>
         <div className="festive-copy">
           <p className="eyebrow inline-flex items-center gap-1.5"><Sparkles size={12} /> Fety miaraka amintsika</p>
-          <h2>Ho avy ny<br /><span>taona 2027!</span></h2>
+          <h2 className="festive-greeting">NY "DOMINO MGA" DIA MIRARY ANAO HAHATRATRA NY NOËL ARY TAONA VAOVAO 2027</h2>
           <p>Dadabe Noël miarahaba anao.<br />Andao hilalao domy!</p>
         </div>
       </div>

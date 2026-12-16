@@ -16,6 +16,7 @@ import { Link } from "react-router-dom";
 import { Checkbox } from "@/components/ui/checkbox";
 import LiveSpectatorButton from "@/components/LiveSpectatorButton";
 import ForgotPasswordDialog from "@/components/ForgotPasswordDialog";
+import FestiveWelcome from "@/components/FestiveWelcome";
 
 const NAME_RE = /^[A-Za-zÀ-ÖØ-öø-ÿ]{2,10}(?:[ '-][A-Za-zÀ-ÖØ-öø-ÿ]{1,10})*$/;
 const MAX_BIRTH_DATE = "2008-12-31";
@@ -300,17 +301,19 @@ export default function Auth() {
 
 
   return (
-    <div className="min-h-screen felt-bg flex items-center justify-center p-4">
+    <div className="min-h-screen felt-bg flex items-center justify-center p-4 pb-32">
       <div className="w-full max-w-md">
-        <div className="flex flex-col items-center mb-6">
-          <img src={logo} alt="DOMINO MGA" className="w-20 h-20 mb-2" />
+        <div className="flex flex-col items-center mb-4">
+          <img src={logo} alt="DOMINO MGA" className="w-14 h-14 mb-2" />
           <h1 className="text-3xl font-display font-bold gold-text">DOMINO MGA</h1>
           <p className="text-[11px] tracking-[0.3em] uppercase text-muted-foreground mt-1">Domino · Pétanque</p>
-          <div className="flex items-center justify-center gap-4 mt-4">
+          <div className="flex items-center justify-center gap-4 mt-3">
             <img src={logoDomino} alt="Domino" className="w-14 h-14 drop-shadow-[0_2px_8px_rgba(212,175,55,0.4)]" loading="lazy" />
             <img src={logoPetanque} alt="Pétanque" className="w-14 h-14 drop-shadow-[0_2px_8px_rgba(212,175,55,0.4)]" loading="lazy" />
           </div>
         </div>
+
+        <FestiveWelcome />
 
         <div className="card-felt rounded-2xl p-6">
           <Tabs value={tab} onValueChange={setTab}>

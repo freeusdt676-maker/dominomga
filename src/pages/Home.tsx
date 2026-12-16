@@ -28,6 +28,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import LiveSpectatorButton from "@/components/LiveSpectatorButton";
 import OnlineChatPanel from "@/components/OnlineChatPanel";
 import DepositTutorial from "@/components/DepositTutorial";
+import FestiveWelcome from "@/components/FestiveWelcome";
 
 const ABANDONED_GAME_KEY = "domino_abandoned_game_id";
 
@@ -250,6 +251,7 @@ export default function Home() {
 
 
       <div className="relative z-10 px-4 pt-5 pb-32 space-y-5 max-w-lg mx-auto">
+        <FestiveWelcome />
         {incoming.length > 0 && (
           <div className="luxe-card p-4 ring-1 ring-[hsl(var(--gold-1)/0.5)] animate-pulse">
             <p className="eyebrow mb-1">Défi</p>

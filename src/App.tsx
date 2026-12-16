@@ -1,4 +1,5 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, type CSSProperties } from "react";
+import festiveWallpaper from "@/assets/amber-petrol.webp.asset.json";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -34,6 +35,7 @@ const AdminSecurity = lazy(() => import("./pages/AdminSecurity"));
 const queryClient = new QueryClient();
 
 const App = () => (
+  <div className="seasonal-app" style={{ "--festive-wallpaper": `url("${festiveWallpaper.url}")` } as CSSProperties}>
   <AppErrorBoundary>
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
@@ -74,6 +76,7 @@ const App = () => (
     </TooltipProvider>
   </QueryClientProvider>
   </AppErrorBoundary>
+  </div>
 );
 
 export default App;
